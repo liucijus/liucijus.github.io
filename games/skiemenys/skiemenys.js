@@ -75,6 +75,7 @@
   }
 
   function render() {
+    if (drag) cleanupDrag();               // tiles are about to be replaced
     slotsEl.innerHTML = "";
     slotsEl.classList.toggle("win", solved);
     slots.forEach((id, i) => {
@@ -150,27 +151,35 @@
   }
 
   // ---------- drag & drop (pointer events: mouse + touch) ----------
+  // Only one pointer drives a drag at a time; extra fingers/palms are ignored,
+  // otherwise a second touch would orphan the first drag's floating tile.
 
   let drag = null;
 
   function startDrag(e) {
-    if (e.button !== 0) return;
     e.preventDefault();
+    if (drag || e.button !== 0 || !e.isPrimary) return;
     const src = e.currentTarget;
     const rect = src.getBoundingClientRect();
     drag = {
+      pointerId: e.pointerId,
       id: Number(src.dataset.id), src, ghost: null,
       startX: e.clientX, startY: e.clientY,
       offX: e.clientX - rect.left, offY: e.clientY - rect.top,
       width: rect.width, moved: false, over: null,
     };
+    // Capture so we still get pointerup if it happens outside the tile/window.
+    try { src.setPointerCapture(e.pointerId); } catch {}
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", cancelDrag);
+    src.addEventListener("lostpointercapture", cancelDrag);
   }
 
+  const isDragPointer = e => drag && e.pointerId === drag.pointerId;
+
   function onMove(e) {
-    if (!drag) return;
+    if (!isDragPointer(e)) return;
     if (!drag.moved) {
       if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 6) return;
       drag.moved = true;
@@ -198,7 +207,7 @@
   }
 
   function endDrag(e) {
-    if (!drag) return;
+    if (!isDragPointer(e)) return;
     const { id, moved } = drag;
     const target = moved ? dropTargetAt(e.clientX, e.clientY) : null;
     cleanupDrag();
@@ -209,17 +218,30 @@
     afterMove();
   }
 
-  function cancelDrag() { cleanupDrag(); render(); }
+  function cancelDrag(e) {
+    if (!drag || (e?.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+    cleanupDrag();
+    render();
+  }
 
   function cleanupDrag() {
-    drag.ghost?.remove();
-    drag.src.classList.remove("ghost");
-    drag.over?.classList.remove("over");
+    if (!drag) return;
+    const { src, pointerId } = drag;
     drag = null;
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", endDrag);
     window.removeEventListener("pointercancel", cancelDrag);
+    src.removeEventListener("lostpointercapture", cancelDrag);
+    try { if (src.hasPointerCapture(pointerId)) src.releasePointerCapture(pointerId); } catch {}
+    src.classList.remove("ghost");
+    // Remove every floating tile / highlight, not just this drag's, as a safety net.
+    document.querySelectorAll(".tile.dragging").forEach(g => g.remove());
+    document.querySelectorAll(".over").forEach(el => el.classList.remove("over"));
   }
+
+  // Abandon a drag if the app loses focus mid-drag (notification, app switch).
+  window.addEventListener("blur", () => cancelDrag());
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cancelDrag(); });
 
   // ---------- buttons ----------
 
