@@ -60,3 +60,32 @@
 #easy { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
 #easy[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
 #easy[aria-pressed="true"]::before { content: "✓ "; }
+
+/* Short landscape screens (tablets/phones turned sideways): put the picture
+   beside the word so everything fits without scrolling, and size by height. */
+@media (orientation: landscape) and (max-height: 760px) {
+  :root { --syl: clamp(1.3rem, 8.5vh, 3rem); }
+  body { min-height: 100vh; min-height: 100dvh; padding-block: .5rem; }
+  main {
+    max-width: 64rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "head  head"
+      "title title"
+      "pic   slots"
+      "pic   pool"
+      "pic   msg"
+      "pic   next";
+    grid-template-rows: auto auto auto auto auto 1fr;
+    column-gap: 1.5rem;
+    align-content: start;
+  }
+  header { grid-area: head; }
+  h1 { grid-area: title; margin: .2rem 0 .4rem; }
+  .picture { grid-area: pic; align-self: center; font-size: clamp(3rem, 36vh, 12rem); }
+  .slots { grid-area: slots; margin-top: 0; }
+  .pool { grid-area: pool; margin-top: .6rem; }
+  .message { grid-area: msg; margin: .6rem 0; }
+  .next { grid-area: next; justify-self: center; align-self: start; }
+}
