@@ -1,19 +1,16 @@
 /* Builds on raides.css */
-/* --fit is set by skiemenys.js (0.5–1) to shrink everything when it would
-   not fit the screen (large system text size, browser bars, long words). */
+
+/* Fit to screen: skiemenys.js sets --fit (below 1) when the game is taller
+   than the visible area. Every size is in rem or scaled vw, so shrinking the
+   root font size shrinks the whole layout uniformly. */
 :root {
   --fit: 1;
-  --syl: calc(clamp(1.8rem, 8vw, 3rem) * var(--fit));
-  --pic: calc(clamp(5rem, 25vw, 9rem) * var(--fit));
+  font-size: calc(100% * var(--fit));
+  --syl: clamp(1.8rem, calc(8vw * var(--fit)), 3rem);
 }
-body { min-height: 100vh; min-height: 100dvh; }
-main { align-self: flex-start; }   /* content height, so skiemenys.js can measure it */
-.picture { font-size: var(--pic); }
-h1 { font-size: calc(clamp(1.3rem, 5vw, 2rem) * var(--fit)); }
-.message { font-size: calc(1.5rem * var(--fit)); }
-button.next { font-size: calc(1.6rem * var(--fit)); }
-.stars { font-size: calc(1.6rem * var(--fit)); }
-button.small { font-size: calc(1.2rem * var(--fit)); }
+h1 { font-size: clamp(1.3rem, calc(5vw * var(--fit)), 2rem); }
+.picture { font-size: clamp(5rem, calc(25vw * var(--fit)), 9rem); }
+main { align-self: flex-start; }   /* content height, so it can be measured */
 
 .row {
   display: flex;
@@ -74,35 +71,3 @@ button.small { font-size: calc(1.2rem * var(--fit)); }
 #easy { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
 #easy[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
 #easy[aria-pressed="true"]::before { content: "✓ "; }
-
-/* Landscape (tablets/phones turned sideways): put the picture beside the
-   word and size by height, so everything fits without scrolling. */
-@media (orientation: landscape) {
-  :root {
-    --syl: calc(clamp(1.3rem, 8.5vh, 3rem) * var(--fit));
-    --pic: calc(clamp(3rem, 36vh, 12rem) * var(--fit));
-  }
-  body { padding-block: .5rem; }
-  main {
-    max-width: 64rem;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      "head  head"
-      "title title"
-      "pic   slots"
-      "pic   pool"
-      "pic   msg"
-      "pic   next";
-    grid-template-rows: auto auto auto auto auto 1fr;
-    column-gap: 1.5rem;
-    align-content: start;
-  }
-  header { grid-area: head; }
-  h1 { grid-area: title; margin: .2rem 0 .4rem; }
-  .picture { grid-area: pic; align-self: center; }
-  .slots { grid-area: slots; margin-top: 0; }
-  .pool { grid-area: pool; margin-top: .6rem; }
-  .message { grid-area: msg; margin: .6rem 0; }
-  .next { grid-area: next; justify-self: center; align-self: start; }
-}

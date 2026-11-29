@@ -100,7 +100,7 @@
   // Shrink the --fit factor until the page fits. Within a round it only
   // shrinks (so tiles don't jump around); new rounds and resizes start over.
 
-  const MIN_FIT = 0.5;
+  const MIN_FIT = 0.4;
   let fitK = 1;
   const mainEl = document.querySelector("main");
 
