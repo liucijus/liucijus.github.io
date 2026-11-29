@@ -1,5 +1,5 @@
 // Bump VERSION whenever any cached file changes so installed apps update.
-const VERSION = "skiemenys-v2";
+const VERSION = "skiemenys-v3";
 const FILES = [
   "./",
   "index.html",

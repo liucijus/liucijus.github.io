@@ -60,6 +60,7 @@
     firstTry = true;
     nextBtn.hidden = true;
     setMessage("");
+    fitK = 1;
     render();
   }
 
@@ -90,7 +91,45 @@
     poolEl.hidden = solved;
     caseBtn.textContent = lower ? "ABC" : "abc";
     easyBtn.setAttribute("aria-pressed", easy);
+    fit();
   }
+
+  // ---------- fit to screen ----------
+  // CSS sizes everything from the viewport, but large system text sizes,
+  // browser bars or wrapping tiles can still push the game off screen.
+  // Shrink the --fit factor until the page fits. Within a round it only
+  // shrinks (so tiles don't jump around); new rounds and resizes start over.
+
+  const MIN_FIT = 0.5;
+  let fitK = 1;
+  const mainEl = document.querySelector("main");
+
+  function fits() {
+    const bs = getComputedStyle(document.body);
+    const need = mainEl.offsetHeight + parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom);
+    return need <= window.innerHeight;
+  }
+
+  function fit() {
+    const setFit = k => document.documentElement.style.setProperty("--fit", k);
+    setFit(fitK);
+    if (fits()) return;
+    let lo = MIN_FIT, hi = fitK;
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      setFit(mid);
+      if (fits()) lo = mid; else hi = mid;
+    }
+    fitK = lo;
+    setFit(fitK);
+  }
+
+  let resizeQueued = false;
+  window.addEventListener("resize", () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => { resizeQueued = false; fitK = 1; fit(); });
+  });
 
   function setMessage(text, kind = "") {
     msgEl.textContent = text;

@@ -1,5 +1,19 @@
 /* Builds on raides.css */
-:root { --syl: clamp(1.8rem, 8vw, 3rem); }
+/* --fit is set by skiemenys.js (0.5–1) to shrink everything when it would
+   not fit the screen (large system text size, browser bars, long words). */
+:root {
+  --fit: 1;
+  --syl: calc(clamp(1.8rem, 8vw, 3rem) * var(--fit));
+  --pic: calc(clamp(5rem, 25vw, 9rem) * var(--fit));
+}
+body { min-height: 100vh; min-height: 100dvh; }
+main { align-self: flex-start; }   /* content height, so skiemenys.js can measure it */
+.picture { font-size: var(--pic); }
+h1 { font-size: calc(clamp(1.3rem, 5vw, 2rem) * var(--fit)); }
+.message { font-size: calc(1.5rem * var(--fit)); }
+button.next { font-size: calc(1.6rem * var(--fit)); }
+.stars { font-size: calc(1.6rem * var(--fit)); }
+button.small { font-size: calc(1.2rem * var(--fit)); }
 
 .row {
   display: flex;
@@ -61,11 +75,14 @@
 #easy[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
 #easy[aria-pressed="true"]::before { content: "✓ "; }
 
-/* Short landscape screens (tablets/phones turned sideways): put the picture
-   beside the word so everything fits without scrolling, and size by height. */
-@media (orientation: landscape) and (max-height: 760px) {
-  :root { --syl: clamp(1.3rem, 8.5vh, 3rem); }
-  body { min-height: 100vh; min-height: 100dvh; padding-block: .5rem; }
+/* Landscape (tablets/phones turned sideways): put the picture beside the
+   word and size by height, so everything fits without scrolling. */
+@media (orientation: landscape) {
+  :root {
+    --syl: calc(clamp(1.3rem, 8.5vh, 3rem) * var(--fit));
+    --pic: calc(clamp(3rem, 36vh, 12rem) * var(--fit));
+  }
+  body { padding-block: .5rem; }
   main {
     max-width: 64rem;
     display: grid;
@@ -83,7 +100,7 @@
   }
   header { grid-area: head; }
   h1 { grid-area: title; margin: .2rem 0 .4rem; }
-  .picture { grid-area: pic; align-self: center; font-size: clamp(3rem, 36vh, 12rem); }
+  .picture { grid-area: pic; align-self: center; }
   .slots { grid-area: slots; margin-top: 0; }
   .pool { grid-area: pool; margin-top: .6rem; }
   .message { grid-area: msg; margin: .6rem 0; }
